@@ -4,7 +4,13 @@ typeset -U path
 [[ ! -r $HOME/.cargo/env ]] || source "$HOME/.cargo/env"
 
 export EDITOR=nvim VISUAL=nvim
-export LANG=${LANG:-en_US.UTF-8}
+if [[ -z ${LANG:-} ]]; then
+    if [[ $OSTYPE == linux* ]]; then
+        export LANG=C.UTF-8
+    else
+        export LANG=en_US.UTF-8
+    fi
+fi
 [[ -o interactive ]] || return
 
 HISTFILE="$HOME/.zsh_history"
