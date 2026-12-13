@@ -1,8 +1,33 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-FILE_PATH=/tmp/lazygit.tar.gz
-LAZYGIT_VERSION=$(curl -s "https://api.github.com/repos/jesseduffield/lazygit/releases/latest" | grep '"tag_name":' |  sed -E 's/.*"v*([^"]+)".*/\1/')
+if [[ $(uname -s) != Linux ]]; then
+    printf 'Use your package manager to install Lazygit on this OS.\n' >&2
+    exit 1
+fi
 
-curl -Lo $FILE_PATH "https://github.com/jesseduffield/lazygit/releases/latest/download/lazygit_${LAZYGIT_VERSION}_Linux_x86_64.tar.gz"
+case $(uname -m) in
+    x86_64) arch=x86_64 ;;
+    aarch64|arm64) arch=arm64 ;;
+    *) printf 'Unsupported Lazygit architecture.\n' >&2; exit 1 ;;
+esac
 
-tar xf $FILE_PATH -C "$HOME/.local/bin"
+prefix=${INSTALL_PREFIX:-$HOME/.local}
+version=${LAZYGIT_VERSION:-0.62.1}
+version=${version#v}
+archive="lazygit_${version}_linux_${arch}.tar.gz"
+url="https://github.com/jesseduffield/lazygit/releases/download/v$version"
+
+download_dir=$(mktemp -d)
+trap 'rm -rf -- "$download_dir"' EXIT
+curl -fsSL "$url/$archive" -o "$download_dir/$archive"
+curl -fsSL "$url/checksums.txt" -o "$download_dir/checksums.txt"
+(
+    cd "$download_dir"
+    awk -v name="$archive" '$2 == name || $2 == "*" name { print }' checksums.txt |
+        sha256sum --check --strict
+)
+tar -xzf "$download_dir/$archive" -C "$download_dir" lazygit
+mkdir -p "$prefix/bin"
+install -m 755 "$download_dir/lazygit" "$prefix/bin/lazygit"
+printf 'Installed %s\n' "$prefix/bin/lazygit"

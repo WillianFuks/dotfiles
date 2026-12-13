@@ -1,70 +1,40 @@
 #!/usr/bin/env bash
-
-# Inspired by:
-# https://github.com/LunarVim/LunarVim/blob/master/utils/installer/install-neovim-from-release
-
 set -euo pipefail
 
-declare -r INSTALL_PREFIX="${INSTALL_PREFIX:-"$HOME/.local"}"
-declare -r RELEASE_VER="${RELEASE_VER:-latest}"
-declare -r ARCHIVE_NAME="nvim-linux64"
-
-if [[ "${RELEASE_VER}" == "latest" ]]; then
-  declare -r RELEASE_URL="https://github.com/neovim/neovim/releases/${RELEASE_VER}/download/${ARCHIVE_NAME}.tar.gz"
-else
-  declare -r RELEASE_URL="https://github.com/neovim/neovim/releases/download/${RELEASE_VER}/${ARCHIVE_NAME}.tar.gz"
+if [[ $(uname -s) != Linux ]]; then
+    printf 'Use your package manager to install Neovim on this OS.\n' >&2
+    exit 1
 fi
-declare -r CHECKSUM_URL="$RELEASE_URL.sha256sum"
 
-DOWNLOAD_DIR="$(mktemp -d)"
-readonly DOWNLOAD_DIR
+case $(uname -m) in
+    x86_64) arch=x86_64 ;;
+    aarch64|arm64) arch=arm64 ;;
+    *) printf 'Unsupported Neovim architecture.\n' >&2; exit 1 ;;
+esac
 
-RELEASE_SHA="$(curl -Ls "$CHECKSUM_URL" | awk '{print $1}')"
-readonly RELEASE_SHA
+prefix=${INSTALL_PREFIX:-$HOME/.local}
+version=${RELEASE_VER:-v0.12.2}
+archive="nvim-linux-$arch.tar.gz"
+release_api=https://api.github.com/repos/neovim/neovim/releases
+if [[ $version == latest ]]; then
+    release_api+=/latest
+else
+    release_api+="/tags/$version"
+fi
 
-function main() {
-  if [ ! -d "$INSTALL_PREFIX" ]; then
-    mkdir -p "$INSTALL_PREFIX"
-  fi
-  download_neovim
-  verify_neovim
-  install_neovim
-  install_lazygit
-}
+asset=$(curl -fsSL "$release_api" | jq -ce --arg name "$archive" '
+    .assets[] | select(.name == $name and ((.digest // "") | test("^sha256:[0-9a-f]{64}$")))
+')
+url=$(jq -r '.browser_download_url' <<< "$asset")
+checksum=$(jq -r '.digest | ltrimstr("sha256:")' <<< "$asset")
 
-function install_lazygit() {
-    echo "Installing LazyGit..."
-    source "./install_lazygit.sh"
-}
-
-function download_neovim() {
-  echo "Downloading Neovim's binary from $RELEASE_VER release.."
-  echo "Destination file: $DOWNLOAD_DIR/$ARCHIVE_NAME.tar.gz"
-  if ! curl --progress-bar --fail -L "$RELEASE_URL" -o "$DOWNLOAD_DIR/$ARCHIVE_NAME.tar.gz"; then
-    echo "Download failed.  Check that the release/filename are correct."
-    exit 1
-  fi
-  echo "Download complete!"
-}
-
-function verify_neovim() {
-  echo "Verifying the installation.."
-  DOWNLOADED_SHA="$(openssl dgst -sha256 "$DOWNLOAD_DIR/$ARCHIVE_NAME.tar.gz" | awk '{print $2}')"
-  if [ "$RELEASE_SHA" != "$DOWNLOADED_SHA" ]; then
-    echo "Error! checksum mismatch."
-    exit 1
-  fi
-  echo "Verification complete!"
-}
-
-function install_neovim() {
-  echo "Installing Neovim..."
-  pushd "$DOWNLOAD_DIR"
-  tar -xzf "$DOWNLOAD_DIR/$ARCHIVE_NAME.tar.gz"
-  popd
-  cp -r "$DOWNLOAD_DIR/$ARCHIVE_NAME/." "$INSTALL_PREFIX"
-  echo "Installation complete!"
-  echo "Now you can run $INSTALL_PREFIX/bin/nvim"
-}
-
-main
+download_dir=$(mktemp -d)
+trap 'rm -rf -- "$download_dir"' EXIT
+curl -fsSL "$url" -o "$download_dir/$archive"
+(
+    cd "$download_dir"
+    printf '%s  %s\n' "$checksum" "$archive" | sha256sum --check --strict
+)
+mkdir -p "$prefix"
+tar -xzf "$download_dir/$archive" -C "$prefix" --strip-components=1
+printf 'Installed %s\n' "$prefix/bin/nvim"
