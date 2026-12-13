@@ -68,6 +68,7 @@ bindings, including X11 clipboard support for Neovim.
 
 ```sh
 sudo apt install i3 i3status alacritty dex dmenu network-manager-gnome \
+  blueman pasystray pavucontrol pulseaudio-module-bluetooth \
   pulseaudio-utils playerctl x11-xserver-utils x11-xkb-utils xclip \
   unclutter xbacklight picom redshift flameshot fonts-jetbrains-mono
 stow -nv -t "$HOME" i3 i3status alacritty
