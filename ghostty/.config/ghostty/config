@@ -1,0 +1,31 @@
+# Theme
+theme = tokyonight
+
+# Typography
+font-family = "JetBrains Mono"
+font-size = 18
+
+# Window & Tmux Optimization
+#background-opacity = 0.94
+#background-blur = true
+window-padding-x = 8
+window-padding-y = 8
+macos-titlebar-style = tabs
+
+# Cursor
+cursor-style = block
+cursor-style-blink = false
+
+# Terminal behavior
+shell-integration = detect
+confirm-close-surface = false
+scrollback-limit = 10000
+
+# macOS
+macos-option-as-alt = left
+
+# Quake-style toggle
+keybind = global:cmd+alt+space=toggle_quick_terminal
+
+# Disable ligatures that warp spaces around operators (like the pipe character)
+font-feature = -calt
