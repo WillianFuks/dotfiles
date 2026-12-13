@@ -8,7 +8,7 @@ sudo apt update
 sudo apt install git zsh stow tmux ncurses-bin ncurses-term \
   zsh-autosuggestions zsh-syntax-highlighting zoxide direnv \
   ripgrep fd-find eza bat gh jq curl ca-certificates \
-  build-essential pkg-config unzip python3 python3-venv
+  build-essential pkg-config unzip xz-utils python3 python3-venv
 mkdir -p "$HOME/.local/bin"
 ```
 
