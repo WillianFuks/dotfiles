@@ -1,164 +1,94 @@
-# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
-# Initialization code that may require console input (password prompts, [y/n]
-# confirmations, etc.) must go above this block; everything else may go below.
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
-  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
-fi
+typeset -U path
+[[ ! -d $HOME/.local/bin ]] || path=("$HOME/.local/bin" "${path[@]}")
+[[ ! -d $HOME/bin ]] || path=("$HOME/bin" "${path[@]}")
+[[ ! -r $HOME/.cargo/env ]] || source "$HOME/.cargo/env"
 
-# If you come from bash you might have to change your $PATH.
-# export PATH=$HOME/bin:/usr/local/bin:$PATH
+export EDITOR=nvim VISUAL=nvim
+export LANG=${LANG:-en_US.UTF-8}
+[[ -o interactive ]] || return
 
-# Path to your oh-my-zsh installation.
-export ZSH="$HOME/.oh-my-zsh"
-
-# Set name of the theme to load --- if set to "random", it will
-# load a random theme each time oh-my-zsh is loaded, in which case,
-# to know which specific one was loaded, run: echo $RANDOM_THEME
-# See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
-# ZSH_THEME="robbyrussell"
-# ZSH_THEME="cloud"
-ZSH_THEME="powerlevel10k/powerlevel10k"
-
-# Set list of themes to pick from when loading at random
-# Setting this variable when ZSH_THEME=random will cause zsh to load
-# a theme from this variable instead of looking in $ZSH/themes/
-# If set to an empty array, this variable will have no effect.
-# ZSH_THEME_RANDOM_CANDIDATES=( "robbyrussell" "agnoster" )
-
-# Uncomment the following line to use case-sensitive completion.
-# CASE_SENSITIVE="true"
-
-# Uncomment the following line to use hyphen-insensitive completion.
-# Case-sensitive completion must be off. _ and - will be interchangeable.
-# HYPHEN_INSENSITIVE="true"
-
-# Uncomment one of the following lines to change the auto-update behavior
-# zstyle ':omz:update' mode disabled  # disable automatic updates
-# zstyle ':omz:update' mode auto      # update automatically without asking
-# zstyle ':omz:update' mode reminder  # just remind me to update when it's time
-
-# Uncomment the following line to change how often to auto-update (in days).
-# zstyle ':omz:update' frequency 13
-
-# Uncomment the following line if pasting URLs and other text is messed up.
-# DISABLE_MAGIC_FUNCTIONS="true"
-
-# Uncomment the following line to disable colors in ls.
-# DISABLE_LS_COLORS="true"
-
-# Uncomment the following line to disable auto-setting terminal title.
-# DISABLE_AUTO_TITLE="true"
-
-# Uncomment the following line to enable command auto-correction.
-# ENABLE_CORRECTION="true"
-
-# Uncomment the following line to display red dots whilst waiting for completion.
-# You can also set it to another string to have that shown instead of the default red dots.
-# e.g. COMPLETION_WAITING_DOTS="%F{yellow}waiting...%f"
-# Caution: this setting can cause issues with multiline prompts in zsh < 5.7.1 (see #5765)
-# COMPLETION_WAITING_DOTS="true"
-
-# Uncomment the following line if you want to disable marking untracked files
-# under VCS as dirty. This makes repository status check for large repositories
-# much, much faster.
-# DISABLE_UNTRACKED_FILES_DIRTY="true"
-
-# Uncomment the following line if you want to change the command execution time
-# stamp shown in the history command output.
-# You can set one of the optional three formats:
-# "mm/dd/yyyy"|"dd.mm.yyyy"|"yyyy-mm-dd"
-# or set a custom format using the strftime function format specifications,
-# see 'man strftime' for details.
-# HIST_STAMPS="mm/dd/yyyy"
-
-# Would you like to use another custom folder than $ZSH/custom?
-# ZSH_CUSTOM=/path/to/new-custom-folder
-
-# Which plugins would you like to load?
-# Standard plugins can be found in $ZSH/plugins/
-# Custom plugins may be added to $ZSH_CUSTOM/plugins/
-# Example format: plugins=(rails git textmate ruby lighthouse)
-# Add wisely, as too many plugins slow down shell startup.
-plugins=(
-  git
-  zsh-autosuggestions
-  dirhistory
-  k
-)
-
-# Keep autosuggestion text muted and restore Ctrl+E to accept it.
-ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
-
-# Just follow chatGPT
-bindkey '^[[A' up-line-or-local-history
-bindkey '^[[B' down-line-or-local-history
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=50000
+SAVEHIST=50000
+setopt HIST_IGNORE_DUPS SHARE_HISTORY EXTENDED_HISTORY HIST_VERIFY HIST_REDUCE_BLANKS NO_BEEP
 
 up-line-or-local-history() {
     zle set-local-history 1
     zle up-line-or-history
     zle set-local-history 0
 }
-zle -N up-line-or-local-history
 down-line-or-local-history() {
     zle set-local-history 1
     zle down-line-or-history
     zle set-local-history 0
 }
+zle -N up-line-or-local-history
 zle -N down-line-or-local-history
 
-source $ZSH/oh-my-zsh.sh
+zmodload zsh/complist
+autoload -Uz compinit
+compinit
+zstyle ':completion:*' menu select
 
-bindkey -M emacs '^E' autosuggest-accept
-bindkey -M viins '^E' autosuggest-accept
+# Source the first installed copy of a standalone plugin.
+_zsh_load_plugin() {
+    local plugin=$1 directory
+    shift
+    for directory in "$@"; do
+        if [[ -r $directory/$plugin/$plugin.zsh ]]; then
+            source "$directory/$plugin/$plugin.zsh"
+            return 0
+        fi
+    done
+    return 1
+}
+_zsh_plugin_dirs=("${XDG_DATA_HOME:-$HOME/.local/share}/zsh/plugins")
+[[ -z ${HOMEBREW_PREFIX:-} ]] || _zsh_plugin_dirs+=("$HOMEBREW_PREFIX/share")
+case $OSTYPE in
+    darwin*) _zsh_plugin_dirs+=(/opt/homebrew/share /usr/local/share) ;;
+    linux*) _zsh_plugin_dirs+=(/usr/share /usr/local/share) ;;
+esac
 
-# Word navigation with Option + B/F.
-bindkey -M emacs '^[b' backward-word
-bindkey -M emacs '^[f' forward-word
-bindkey -M viins '^[b' backward-word
-bindkey -M viins '^[f' forward-word
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
+_zsh_load_plugin zsh-autosuggestions "${_zsh_plugin_dirs[@]}"
 
-# User configuration
+if [[ -o zle ]] && (( $+commands[fzf] )) && _zsh_fzf_init=$(fzf --zsh 2>/dev/null); then
+    eval "$_zsh_fzf_init"
+fi
+unset _zsh_fzf_init
 
-# export MANPATH="/usr/local/man:$MANPATH"
+(( ! $+commands[zoxide] )) || eval "$(zoxide init zsh)"
+(( ! $+commands[starship] )) || eval "$(starship init zsh)"
+(( ! $+commands[direnv] )) || eval "$(direnv hook zsh)"
 
-# You may need to manually set your language environment
-# export LANG=en_US.UTF-8
+for _zsh_keymap in emacs viins; do
+    bindkey -M "$_zsh_keymap" '^[OA' up-line-or-history
+    bindkey -M "$_zsh_keymap" '^[OB' down-line-or-history
+    bindkey -M "$_zsh_keymap" '^[[A' up-line-or-history
+    bindkey -M "$_zsh_keymap" '^[[B' down-line-or-history
+    bindkey -M "$_zsh_keymap" '^[[1;5A' up-line-or-local-history
+    bindkey -M "$_zsh_keymap" '^[[1;5B' down-line-or-local-history
+    bindkey -M "$_zsh_keymap" '^[b' backward-word
+    bindkey -M "$_zsh_keymap" '^[f' forward-word
+    if (( ${+widgets[autosuggest-accept]} )); then
+        bindkey -M "$_zsh_keymap" '^E' autosuggest-accept
+    fi
+done
+unset _zsh_keymap
 
-# Preferred editor for local and remote sessions
-# if [[ -n $SSH_CONNECTION ]]; then
-#   export EDITOR='vim'
-# else
-#   export EDITOR='mvim'
-# fi
+# Use basic ANSI colors for Codex inside tmux.
+if [[ -n ${TMUX:-} ]]; then
+    codex() {
+        FORCE_COLOR=1 command codex "$@"
+    }
+fi
 
-# Compilation flags
-# export ARCHFLAGS="-arch x86_64"
+# Define host-specific aliases, SDK paths, and widgets here.
+_zsh_local_config="${XDG_CONFIG_HOME:-$HOME/.config}/zsh/local.zsh"
+[[ ! -r $_zsh_local_config ]] || source "$_zsh_local_config"
+unset _zsh_local_config
 
-# Set personal aliases, overriding those provided by oh-my-zsh libs,
-# plugins, and themes. Aliases can be placed here, though oh-my-zsh
-# users are encouraged to define aliases within the ZSH_CUSTOM folder.
-# For a full list of active aliases, run `alias`.
-#
-# Example aliases
-# alias zshconfig="mate ~/.zshrc"
-# alias ohmyzsh="mate ~/.oh-my-zsh"
-
-# To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
-
-# Load nvm
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-[ -s "$NVM_DIR/bash_completion" ] && . "$NVM_DIR/bash_completion"
-
-# Java stuff
-export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-export PATH="$JAVA_HOME/bin:$PATH"
-
-export PATH="$HOME/.local/bin:$PATH"
-export TERMINAL=alacritty
-
-# keep highlighting loading safe
-source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-
-export PATH="$HOME/.npm-global/bin:$PATH"
+# Load highlighting after all widgets have been defined.
+_zsh_load_plugin zsh-syntax-highlighting "${_zsh_plugin_dirs[@]}"
+unset _zsh_plugin_dirs
+unfunction _zsh_load_plugin

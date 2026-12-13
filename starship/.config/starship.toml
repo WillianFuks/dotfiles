@@ -1,0 +1,56 @@
+# Don't print a blank line before the prompt
+add_newline = false
+
+# Order of the elements appearing in your prompt
+format = """
+$directory\
+$git_branch\
+$git_status\
+$character\
+"""
+
+# --- Character Module (The Prompt Symbol) ---
+[character]
+success_symbol = "[λ ](bold green)"
+error_symbol = "[λ ](bold red)"
+
+# --- Directory Module ---
+[directory]
+style = "bold cyan"
+truncation_length = 3
+truncation_symbol = "…/"
+truncate_to_repo = true # Truncates paths relative to the root of your Git project!
+
+# --- Git Branch Module ---
+[git_branch]
+symbol = "🌱 "
+style = "bold purple"
+format = "on [$symbol$branch]($style) "
+
+# --- Git Status Module ---
+[git_status]
+style = "bold red"
+format = "([\\[$all_status$ahead_behind\\]]($style) )"
+conflicted = "="
+ahead = "⇡"
+behind = "⇣"
+diverged = "⇕"
+untracked = "?"
+stashed = "\\$"
+modified = "!"
+staged = "+"
+renamed = "»"
+deleted = "✘"
+
+# --- Turn off Language Version Bloat ---
+# This stops Starship from spamming your prompt with "v18.2.0" in every folder.
+[nodejs]
+disabled = true
+[python]
+disabled = true
+[rust]
+disabled = true
+[golang]
+disabled = true
+[lua]
+disabled = true

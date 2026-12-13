@@ -1,19 +1,14 @@
-# Install
+# Zsh
 
-    sudo apt update
-    sudo apt install zsh
+Install the standalone autosuggestions and syntax-highlighting plugins from
+your platform guide. Link the shell and prompt with `stow zsh starship`.
+Existing framework or prompt installations can stay on disk while you test the
+new setup and retain your previous startup files for rollback.
 
-    # oh-my-zsh
-    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+Regular Up/Down uses shared history. Ctrl+Up/Down uses the current shell's
+history. Ctrl+E accepts an autosuggestion and Alt+B/F moves by words. For a
+terminal that maps Alt to a different action, enable Meta escape sequences
+for the Alt key you use in the shell.
 
-    sudo apt install zsh-autosuggestions zsh-syntax-highlighting
-
-    git clone --depth=1 https://github.com/romkatv/powerlevel10k.git \
-      ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k
-    git clone --depth=1 https://github.com/zsh-users/zsh-autosuggestions \
-      ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
-    git clone --depth=1 https://github.com/supercrabtree/k \
-      ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/k
-
-    # powerfonts
-    sudo apt install fonts-nerd-fonts
+Add host-specific aliases and SDK paths to `~/.config/zsh/local.zsh`. The
+repo ignores that file if Stow linked the whole Zsh config directory.
