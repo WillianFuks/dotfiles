@@ -193,6 +193,8 @@ bar {
         # status_command i3status
     status_command i3status --config ~/.config/i3status/config
     position top
+    # Keep the tray visible when the Dell switches to USB-C.
+    tray_output eDP-1
     tray_output primary
     colors {
         background $black2
@@ -351,3 +353,6 @@ exec_always --no-startup-id sh -c "sleep 10; xset -dpms; xset s off; xset s nobl
 
 # Select Dell USB-C input via DDC/CI
 bindsym Ctrl+Shift+m exec --no-startup-id ~/.config/i3/monitor-usbc
+
+# Restore the matching monitor layout on login
+exec --no-startup-id autorandr --change
