@@ -1,0 +1,12 @@
+#!/bin/sh
+# Dell P2725QE on the laptop HDMI connector
+bus=$(basename "$(readlink -f /sys/class/drm/card0-HDMI-A-1/ddc)")
+case "$bus" in
+    i2c-[0-9]*) ;;
+    *) notify-send "Monitor" "HDMI control bus unavailable"; exit 1 ;;
+esac
+if ! result=$(ddcutil --bus "${bus#i2c-}" --noverify setvcp 60 0x1b 2>&1); then
+    notify-send "Could not select USB-C" "$result"
+    echo "$result" >&2
+    exit 1
+fi

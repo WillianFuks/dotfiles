@@ -79,3 +79,31 @@ Select i3 at login. The tracked config swaps physical Alt and Super in XKB.
 If you want matching terminal typography, set JetBrains Mono in Alacritty.
 For the optional resource monitor, install `btop` from APT and link its
 package separately.
+
+### Dell P2725QE input switching
+
+In i3, **Ctrl+Shift+M** switches the Dell from Ubuntu on HDMI to the Mac
+on USB-C. Enable DDC/CI in the monitor menu and install the optional tools.
+
+```sh
+sudo apt install ddcutil libnotify-bin acl
+sudo modprobe i2c-dev
+sudo ddcutil detect
+```
+
+Check the Dell's bus number in the output. If your user lacks access, grant
+access to that device only (replace 2 with the detected number).
+
+```sh
+sudo setfacl -m "u:$USER:rw" /dev/i2c-2
+ddcutil --bus 2 getvcp 60
+```
+
+The ACL expires when the device is recreated, including at reboot. To grant
+the active local desktop user persistent access to this HDMI adapter, run
+`sh platforms/linux/setup-monitor-access.sh` from the repo root. It installs
+a udev rule that matches the unique adapter name and applies it immediately.
+
+The [switch script](../../i3/.config/i3/monitor-usbc) resolves the bus from
+`card0-HDMI-A-1` and selects USB-C (`0x1b`). Check the connector and input
+code before using it on other hardware. HDMI-1 on this Dell is `0x11`.

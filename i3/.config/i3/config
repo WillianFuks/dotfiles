@@ -344,7 +344,10 @@ mode "$mode_redshift" {
 
 exec --no-startup-id flameshot
 # replace Alt with Win so it won't conflict with tmux
-exec --no-startup-id setxkbmap -option altwin:swap_alt_win
+exec_always --no-startup-id setxkbmap -option altwin:swap_alt_win -option caps:escape
 
 # screen is still going blank due dpms being enabled so trying to force its shutdown
 exec_always --no-startup-id sh -c "sleep 10; xset -dpms; xset s off; xset s noblank"
+
+# Select Dell USB-C input via DDC/CI
+bindsym Ctrl+Shift+m exec --no-startup-id ~/.config/i3/monitor-usbc
