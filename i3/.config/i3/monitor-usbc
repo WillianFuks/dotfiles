@@ -1,6 +1,11 @@
 #!/bin/sh
 # Dell P2725QE on the laptop HDMI connector
-bus=$(basename "$(readlink -f /sys/class/drm/card0-HDMI-A-1/ddc)")
+set -- /sys/class/drm/card[0-9]*-HDMI-A-1/ddc
+if [ "$#" -ne 1 ] || [ ! -d "$1" ]; then
+    notify-send "Monitor" "Expected one HDMI control bus"
+    exit 1
+fi
+bus=$(basename "$(readlink -f "$1")")
 case "$bus" in
     i2c-[0-9]*) ;;
     *) notify-send "Monitor" "HDMI control bus unavailable"; exit 1 ;;

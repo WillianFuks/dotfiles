@@ -1,7 +1,12 @@
 #!/bin/sh
 # Grant the active local seat access to the HDMI DDC adapter.
 set -eu
-bus=$(basename "$(readlink -f /sys/class/drm/card0-HDMI-A-1/ddc)")
+set -- /sys/class/drm/card[0-9]*-HDMI-A-1/ddc
+if [ "$#" -ne 1 ] || [ ! -d "$1" ]; then
+    echo "Expected one HDMI control bus" >&2
+    exit 1
+fi
+bus=$(basename "$(readlink -f "$1")")
 device="/sys/class/i2c-dev/$bus"
 name=$(cat "$device/name")
 case "$name" in

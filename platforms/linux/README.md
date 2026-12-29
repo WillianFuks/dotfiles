@@ -104,6 +104,7 @@ the active local desktop user persistent access to this HDMI adapter, run
 `sh platforms/linux/setup-monitor-access.sh` from the repo root. It installs
 a udev rule that matches the unique adapter name and applies it immediately.
 
-The [switch script](../../i3/.config/i3/monitor-usbc) resolves the bus from
-`card0-HDMI-A-1` and selects USB-C (`0x1b`). Check the connector and input
+The [switch script](../../i3/.config/i3/monitor-usbc) and setup script require
+exactly one `card*-HDMI-A-1/ddc` match so GPU numbering can change across boots.
+The shortcut selects USB-C (`0x1b`). Check the connector and input
 code before using it on other hardware. HDMI-1 on this Dell is `0x11`.
