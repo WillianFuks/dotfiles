@@ -29,7 +29,7 @@ configs for macOS and Linux.
 
 You can link any package by itself, for example `stow -v -t "$HOME" starship`.
 The same preview and install steps apply to `aerospace ghostty` on macOS,
-`i3 i3status alacritty` on Linux, and `btop` on either. Desktop and terminal
+`i3 i3status alacritty picom` on Linux, and `btop` on either. Desktop and terminal
 configs are linked under the default `~/.config`.
 
 ### Existing files and rollback

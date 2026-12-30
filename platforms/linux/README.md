@@ -68,14 +68,16 @@ bindings, including X11 clipboard support for Neovim.
 
 ```sh
 sudo apt install i3 i3status alacritty dex dmenu network-manager-gnome \
-  blueman pasystray pavucontrol pulseaudio-module-bluetooth \
+  blueman pasystray pavucontrol pipewire-pulse wireplumber libspa-0.2-bluetooth \
   pulseaudio-utils playerctl x11-xserver-utils x11-xkb-utils xclip \
   unclutter xbacklight picom redshift flameshot fonts-jetbrains-mono
 stow -nv -t "$HOME" i3 i3status alacritty
 stow -v -t "$HOME" i3 i3status alacritty
 ```
 
-Select i3 at login. The tracked config swaps physical Alt and Super in XKB.
+Select i3 at login. The tracked config swaps physical Alt and Super in XKB
+and maps Caps Lock to Escape. See [optional laptop tuning](tuning/README.md)
+for Picom, compressed swap, service choices and the boot menu.
 If you want matching terminal typography, set JetBrains Mono in Alacritty.
 For the optional resource monitor, install `btop` from APT and link its
 package separately.
