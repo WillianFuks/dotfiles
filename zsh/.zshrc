@@ -82,10 +82,10 @@ for _zsh_keymap in emacs viins; do
 done
 unset _zsh_keymap
 
-# Use basic ANSI colors for Codex inside tmux.
+# Keep Codex output in tmux scrollback for keyboard copy mode.
 if [[ -n ${TMUX:-} ]]; then
     codex() {
-        FORCE_COLOR=1 command codex "$@"
+        command codex --no-alt-screen "$@"
     }
 fi
 
