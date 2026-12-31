@@ -1,0 +1,29 @@
+#!/usr/bin/python3
+"""Restore the i3 keymap when X11 adds a keyboard."""
+import subprocess
+
+from Xlib import display
+from Xlib.ext import xinput
+
+
+def keyboards():
+    return {
+        device.deviceid
+        for device in connection.xinput_query_device(xinput.AllDevices).devices
+        if device.use == xinput.SlaveKeyboard and device.enabled
+    }
+
+
+connection = display.Display()
+connection.xinput_query_version()
+# Subscribe to device changes only. No key events are requested.
+connection.screen().root.xinput_select_events(
+    [(xinput.AllDevices, xinput.HierarchyChangedMask)]
+)
+known = keyboards()
+while True:
+    connection.next_event()
+    current = keyboards()
+    if current - known:
+        subprocess.run(["setxkbmap", "-option", "caps:escape"])
+    known = current
